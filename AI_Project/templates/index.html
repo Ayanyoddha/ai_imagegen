@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Think Visinary </title>
+
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:Arial, sans-serif;
+}
+
+body{
+    background:#0f172a;
+    color:white;
+    min-height:100vh;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+}
+
+.container{
+    width:90%;
+    max-width:900px;
+    background:#1e293b;
+    padding:30px;
+    border-radius:20px;
+    box-shadow:0 0 30px rgba(0,0,0,0.4);
+}
+
+h1{
+    text-align:center;
+    margin-bottom:25px;
+}
+
+.input-group{
+    display:flex;
+    gap:10px;
+}
+
+input{
+    flex:1;
+    padding:15px;
+    border:none;
+    border-radius:10px;
+    font-size:16px;
+}
+
+button{
+    background:#3b82f6;
+    color:white;
+    border:none;
+    padding:15px 25px;
+    border-radius:10px;
+    cursor:pointer;
+    font-size:16px;
+}
+
+button:hover{
+    background:#2563eb;
+}
+
+.loader{
+    text-align:center;
+    margin-top:20px;
+    display:none;
+}
+
+.image-box{
+    margin-top:30px;
+    text-align:center;
+}
+
+img{
+    max-width:100%;
+    border-radius:15px;
+    display:none;
+}
+</style>
+
+</head>
+<body>
+
+<div class="container">
+
+    <h1>🎨 Think Visinary</h1>
+
+    <div class="input-group">
+        <input
+            type="text"
+            id="prompt"
+            placeholder="Describe your image..."
+        >
+
+        <button onclick="generateImage()">
+            Generate
+        </button>
+    </div>
+
+    <div class="loader" id="loader">
+        ⏳ Generating image...
+    </div>
+
+    <div class="image-box">
+        <img id="result">
+    </div>
+
+</div>
+
+<script>
+
+async function generateImage(){
+
+    const prompt =
+        document.getElementById("prompt").value;
+
+    if(prompt.trim()===""){
+        alert("Enter a prompt");
+        return;
+    }
+
+    document.getElementById("loader").style.display="block";
+
+    const response = await fetch(
+        "/generate-image",
+        {
+            method:"POST",
+            headers:{
+                "Content-Type":"application/json"
+            },
+            body:JSON.stringify({
+                prompt:prompt
+            })
+        }
+    );
+
+    const data = await response.json();
+
+    const img =
+        document.getElementById("result");
+
+    img.src =
+        data.image_url +
+        "?t=" +
+        new Date().getTime();
+
+    img.style.display="block";
+
+    document.getElementById("loader").style.display="none";
+}
+
+</script>
+
+</body>
+</html>
